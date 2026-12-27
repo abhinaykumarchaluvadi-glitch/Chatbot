@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Groq Chatbot</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"><span></span><span></span></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <header>
+    <div class="brand">
+      <span class="logo" aria-hidden="true">G</span>
+      <span>Groq Chat</span>
+      <span id="status-badge" class="badge">Checking…</span>
+    </div>
+    <nav>
+      <button id="new-chat" class="btn ghost">New chat</button>
+      <button id="theme-toggle" class="btn ghost" aria-label="Toggle theme">Light</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="key-banner" class="banner" hidden>
+      <strong>GROQ_API_KEY not set.</strong>
+      Open <code>.env</code>, paste your key from
+      <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>,
+      save, then click <button id="recheck-btn" class="link-btn">Recheck</button>.
+    </div>
+
+    <section id="messages" aria-live="polite">
+      <div id="welcome" class="welcome">
+        <h1>Ask anything.</h1>
+        <p>Powered by Python, Flask, and the Groq API. Fast streaming answers using your key from <code>.env</code>.</p>
+        <div class="suggestions">
+          <button class="chip-q">Explain quantum computing in simple words</button>
+          <button class="chip-q">Write a Python function to reverse a list</button>
+          <button class="chip-q">Give me 5 creative startup ideas</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="composer-wrap">
+      <div class="composer-glow" aria-hidden="true"></div>
+      <form id="chat-form" class="composer">
+        <textarea id="prompt" rows="1" placeholder="Message Groq…" aria-label="Message Groq"></textarea>
+        <div class="bar">
+          <div class="controls">
+            <select id="model" aria-label="Model"></select>
+            <label class="temp-ctl" title="Temperature">
+              <span>temp</span>
+              <input id="temp" type="range" min="0" max="2" step="0.1" value="0.7">
+              <span id="temp-val">0.7</span>
+            </label>
+          </div>
+          <button id="send-btn" type="submit" aria-label="Send message">
+            <svg class="ic-send" viewBox="0 0 16 16" width="16" height="16"><path d="M8 13V3.5M4 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg class="ic-stop" viewBox="0 0 16 16" width="14" height="14"><rect x="3.5" y="3.5" width="9" height="9" rx="1.8" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+</body>
+</html>
