@@ -60,12 +60,15 @@ def list_models():
         return jsonify({"configured": False, "models": FALLBACK_MODELS})
     try:
         resp = client.models.list()
-        ids = sorted(
+        ids = [
             m.id
             for m in resp.data
-            if m.id and not any(x in m.id.lower() for x in ("whisper", "guard", "tts", "orpheus", "playai"))
-        )
-        return jsonify({"configured": True, "models": ids or FALLBACK_MODELS})
+            if m.id and not any(x in m.id.lower() for x in ("whisper", "guard", "tts", "orpheus", "playai", "allam", "arabic"))
+        ]
+        # Keep English-strong general models first instead of alphabetical order.
+        preferred = [m for m in FALLBACK_MODELS if m in ids]
+        others = sorted(m for m in ids if m not in preferred)
+        return jsonify({"configured": True, "models": (preferred + others) or FALLBACK_MODELS})
     except AuthenticationError:
         return jsonify({"configured": True, "error": "Invalid GROQ_API_KEY in .env.", "models": FALLBACK_MODELS}), 401
     except Exception as exc:
@@ -81,7 +84,7 @@ def chat():
     data = request.get_json(silent=True) or {}
     messages = data.get("messages") or []
     model = (data.get("model") or DEFAULT_MODEL).strip()
-    system_prompt = (data.get("system") or "You are a helpful, clear, and concise AI assistant.").strip()
+    system_prompt = (data.get("system") or "You are a helpful, clear, and concise AI assistant. Always respond in English unless the user explicitly asks for another language.").strip()
     try:
         temperature = max(0.0, min(2.0, float(data.get("temperature", 0.7))))
     except (TypeError, ValueError):

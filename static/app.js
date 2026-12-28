@@ -146,8 +146,10 @@ async function checkStatusAndModels() {
       opt.textContent = id;
       el.model.append(opt);
     }
-    if (prev && [...el.model.options].some((o) => o.value === prev)) {
+    if (prev && !prev.toLowerCase().includes('allam') && [...el.model.options].some((o) => o.value === prev)) {
       el.model.value = prev;
+    } else if ([...el.model.options].some((o) => o.value === 'llama-3.3-70b-versatile')) {
+      el.model.value = 'llama-3.3-70b-versatile';
     }
     if (data.configured && !data.error) {
       el.badge.textContent = 'Groq connected';
