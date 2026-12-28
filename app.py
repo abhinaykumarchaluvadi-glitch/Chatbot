@@ -1,12 +1,18 @@
 import json
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 from flask import Flask, Response, jsonify, render_template, request, stream_with_context
 from groq import Groq, AuthenticationError, RateLimitError, APIError
 
 load_dotenv(override=True)
 
-app = Flask(__name__)
+BASE_DIR = Path(__file__).resolve().parent
+app = Flask(
+    __name__,
+    template_folder=str(BASE_DIR / "templates"),
+    static_folder=str(BASE_DIR / "static"),
+)
 
 DEFAULT_MODEL = "llama-3.3-70b-versatile"
 FALLBACK_MODELS = [
