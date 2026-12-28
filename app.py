@@ -24,7 +24,10 @@ FALLBACK_MODELS = [
 
 
 def get_api_key() -> str:
-    """Read GROQ_API_KEY from env (reloading local .env if present)."""
+    """Read GROQ_API_KEY from request header, local .env, or process env."""
+    hdr = (request.headers.get("X-Groq-Key") or "").strip() if request else ""
+    if hdr:
+        return hdr
     env_path = BASE_DIR / ".env"
     if env_path.exists():
         load_dotenv(env_path, override=True)
@@ -73,7 +76,7 @@ def list_models():
 def chat():
     client = get_client()
     if not client:
-        return jsonify({"error": "Missing GROQ_API_KEY. Add it to .env locally or in Vercel Settings → Environment Variables, then redeploy."}), 400
+        return jsonify({"error": "Missing GROQ_API_KEY. Paste your key in the box above (or set GROQ_API_KEY in .env / Vercel env vars)."}), 400
 
     data = request.get_json(silent=True) or {}
     messages = data.get("messages") or []

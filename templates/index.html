@@ -25,10 +25,16 @@
 
   <main>
     <div id="key-banner" class="banner" hidden>
-      <strong>GROQ_API_KEY not set.</strong>
-      Add your key from
-      <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>
-      to <code>.env</code> (local) or Vercel <strong>Settings → Environment Variables</strong> (then redeploy), then click <button id="recheck-btn" class="link-btn">Recheck</button>.
+      <div class="banner-top">
+        <span><strong>Enter your Groq API key</strong> (saved only in your browser) — get one free at
+        <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>.</span>
+      </div>
+      <div class="key-row">
+        <input id="key-input" type="password" placeholder="gsk_..." autocomplete="off" aria-label="Groq API key">
+        <button id="key-save" type="button" class="btn primary">Connect</button>
+        <button id="recheck-btn" type="button" class="btn">Recheck</button>
+      </div>
+      <div id="key-msg" class="key-msg"></div>
     </div>
 
     <section id="messages" aria-live="polite">

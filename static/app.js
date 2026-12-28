@@ -13,6 +13,9 @@ const el = {
   wrap: $('.composer-wrap'),
   badge: $('#status-badge'),
   banner: $('#key-banner'),
+  keyInput: $('#key-input'),
+  keySave: $('#key-save'),
+  keyMsg: $('#key-msg'),
   recheck: $('#recheck-btn'),
   newChat: $('#new-chat'),
   themeBtn: $('#theme-toggle'),
@@ -22,6 +25,20 @@ const el = {
 let history = [];
 let controller = null;
 let busy = false;
+const KEY_STORE = 'groq_api_key';
+
+function getStoredKey() {
+  try { return (localStorage.getItem(KEY_STORE) || '').trim(); } catch { return ''; }
+}
+
+function setStoredKey(k) {
+  try { k ? localStorage.setItem(KEY_STORE, k) : localStorage.removeItem(KEY_STORE); } catch {}
+}
+
+function authHeaders(extra = {}) {
+  const k = getStoredKey();
+  return k ? { ...extra, 'X-Groq-Key': k } : extra;
+}
 
 function esc(str) {
   return String(str).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -117,8 +134,9 @@ function scrollBottom(force = false) {
 async function checkStatusAndModels() {
   el.badge.textContent = 'Checking…';
   el.badge.className = 'badge';
+  el.keyMsg.textContent = '';
   try {
-    const res = await fetch('/api/models');
+    const res = await fetch('/api/models', { headers: authHeaders() });
     const data = await res.json();
     const prev = el.model.value;
     el.model.innerHTML = '';
@@ -136,13 +154,14 @@ async function checkStatusAndModels() {
       el.badge.className = 'badge ok';
       el.banner.hidden = true;
     } else if (!data.configured) {
-      el.badge.textContent = 'Add key in .env';
+      el.badge.textContent = 'Add API key';
       el.badge.className = 'badge miss';
       el.banner.hidden = false;
     } else {
       el.badge.textContent = 'Key error';
       el.badge.className = 'badge miss';
       el.banner.hidden = false;
+      el.keyMsg.textContent = data.error;
     }
   } catch {
     el.badge.textContent = 'Server offline';
@@ -208,7 +227,7 @@ async function sendMessage(text) {
     const res = await fetch('/api/chat', {
       method: 'POST',
       signal: controller.signal,
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         model: usedModel,
         temperature: usedTemp,
@@ -325,6 +344,16 @@ el.temp.addEventListener('input', () => {
   el.tempVal.textContent = Number(el.temp.value).toFixed(1);
 });
 el.recheck.addEventListener('click', checkStatusAndModels);
+el.keySave.addEventListener('click', () => {
+  const k = el.keyInput.value.trim();
+  if (!k) { el.keyMsg.textContent = 'Paste your gsk_... key first.'; return; }
+  setStoredKey(k);
+  el.keyInput.value = '';
+  checkStatusAndModels();
+});
+el.keyInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); el.keySave.click(); }
+});
 el.newChat.addEventListener('click', () => {
   controller?.abort();
   history = [];
